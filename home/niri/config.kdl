@@ -181,7 +181,7 @@ binds {
 
     // ── Apps ──
     // hotkey-overlay-title sets the label shown in the Mod+Shift+/ overlay.
-    Mod+T hotkey-overlay-title="Terminal" { spawn "foot"; }
+    Mod+T hotkey-overlay-title="Terminal" { spawn "footclient"; }
     Mod+D hotkey-overlay-title="Launcher" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "swaylock"; }
 
