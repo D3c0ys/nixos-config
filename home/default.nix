@@ -6,17 +6,27 @@
 
   home.stateVersion = "26.11"; # Please read the comment before changing.
 
+  xdg.configFile."niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/gene/.nix_config/home/niri/config.kdl";
+
   imports = [ 
     ./nixvim.nix
-    ./alacritty.nix
     ./git.nix
+    ./niri.nix
+    inputs.zen-browser.homeModules.beta
   ];
+
+  programs.zen-browser = {
+    enable = true;
+    setAsDefaultBrowser = true;
+  };
   
   home.packages = with pkgs; [
-    nerd-fonts.jetbrains-mono # alacritty uses this font
+    nerd-fonts.jetbrains-mono # neovim requires this font
     fuzzel swaylock brightnessctl
     discord obsidian tree
     emacs
+    claude-code
+    gimp
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of

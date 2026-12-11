@@ -1,0 +1,281 @@
+// ~/.config/niri/config.kdl  (or ~/nixos/niri/config.kdl if you symlink it)
+// Example niri config for a ThinkPad X1 Carbon Gen 9, laptop-first, battery-friendly.
+// Check it after any edit:  niri validate
+// Full option reference:     https://niri-wm.github.io/niri/  (Configuration pages)
+//
+// KDL syntax quick notes:
+//   node "arg" key=value { child; }   -- a node with an argument, a property, and children
+//   // line comment,  /- comments out the WHOLE next node (handy for toggling a block)
+//   r#"raw string"#                   -- no escaping needed, used for regexes
+
+
+// ─── Input ──────────────────────────────────────────────────────────────────────
+input {
+    keyboard {
+        xkb {
+            // Two layouts; switch with Mod+Space (bound below).
+            // Only affects key -> character mapping, not the binds (binds use keysyms
+            // from the first layout).
+            layout "us,th"
+        }
+        repeat-delay 300   // ms before a held key starts repeating
+        repeat-rate 40     // repeats per second after that
+    }
+
+    touchpad {
+        tap               // tap-to-click
+        natural-scroll    // content follows fingers, like a phone
+        dwt               // "disable while typing": ignore palm touches while you type
+        accel-speed 0.2   // -1.0 .. 1.0
+    }
+
+    // Focus a window when the mouse moves over it, but never scroll the strip
+    // just because the pointer brushed a half-visible column.
+    focus-follows-mouse max-scroll-amount="0%"
+
+    // Move the pointer to the newly focused window when you switch with the keyboard.
+    warp-mouse-to-focus
+}
+
+
+// ─── Display ────────────────────────────────────────────────────────────────────
+// Find your output name with:  niri msg outputs
+// Internal laptop panels are usually "eDP-1".
+output "eDP-1" {
+    // 14" 1920x1200 is small at 1.0; 1.25 is a common middle ground.
+    // Fractional scaling is fine for Wayland apps; X11 apps stay crisp via xwayland-satellite.
+    scale 2
+}
+
+
+// ─── Layout (gaps, column widths, focus ring) ───────────────────────────────────
+layout {
+    gaps 8
+
+    // "never": the view only scrolls as much as needed to show the focused column.
+    // Try "on-overflow" if you like the focused column centered when things don't fit.
+    center-focused-column "never"
+
+    // Widths that Mod+R cycles through (fractions of the screen width).
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    // New windows open at half width: two side by side on a 14" screen.
+    default-column-width { proportion 0.5; }
+
+    focus-ring {
+        width 2
+        active-color "#FFFFFF"
+        inactive-color "#505050"
+    }
+
+    // Border is drawn always (focus-ring only on the focused window). Use one, not both.
+    border {
+        off
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 5
+        offset x=0 y=5
+        color "#0007"   // RGBA hex: last digit is alpha
+    }
+}
+
+
+// ─── Misc behaviour ─────────────────────────────────────────────────────────────
+// Ask apps to skip their own title bars (client-side decorations).
+// Affects only apps that honor it (most GTK/Qt apps do).
+prefer-no-csd
+
+// Don't pop up the hotkey overlay on every login (Mod+Shift+/ still shows it).
+hotkey-overlay {
+    skip-at-startup
+}
+
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+cursor {
+    // Must match an installed cursor theme (e.g. home.pointerCursor in Home Manager).
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+    hide-when-typing
+}
+
+// Animations: cheap with defaults. For maximum battery, replace the block with:  animations { off; }
+animations {
+    slowdown 1.0   // >1 slows everything down, <1 speeds it up
+}
+
+// Top-left hot corner opens the overview. Uncomment to disable it:
+// gestures {
+//     hot-corners {
+//         off
+//     }
+// }
+
+
+// ─── Autostart ──────────────────────────────────────────────────────────────────
+// Runs once when niri starts. Each argument is a separate string (no shell).
+// Replace with your shell's real launch command (check its docs).
+spawn-at-startup "noctalia"
+
+// X11 apps: niri starts xwayland-satellite on demand if it's installed
+// (add pkgs.xwayland-satellite to your packages). Nothing to configure here.
+
+
+// ─── Window rules ───────────────────────────────────────────────────────────────
+// A window-rule with no `match` applies to EVERY window.
+window-rule {
+    geometry-corner-radius 20
+    clip-to-geometry true   // actually cut window contents to the rounded corners
+}
+
+// Matches use regexes against app-id / title. Find them with:  niri msg windows
+window-rule {
+    match app-id=r#"^firefox$"# title="^Picture-in-Picture$"
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"^org\.pulseaudio\.pavucontrol$"#
+    open-floating true
+}
+
+// Hide password managers from screen sharing / recording.
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"#
+    block-out-from "screencast"
+}
+
+// Layer rules are the same idea for shell surfaces (bars, notifications, launchers).
+layer-rule {
+    match namespace="^notifications$"
+    block-out-from "screencast"
+}
+
+window-rule {
+    match app-id="^foot$"
+
+    background-effect {
+        blur true
+    }
+}
+layer-rule {
+    match namespace="^launcher$"
+
+    background-effect {
+        blur true
+    }
+}
+
+// ─── Key binds ──────────────────────────────────────────────────────────────────
+// Mod = Super on real hardware (Alt when niri runs nested in another session).
+// Setting this block replaces niri's defaults entirely, so every bind you want lives here.
+binds {
+    Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // ── Apps ──
+    // hotkey-overlay-title sets the label shown in the Mod+Shift+/ overlay.
+    Mod+T hotkey-overlay-title="Terminal" { spawn "foot"; }
+    Mod+D hotkey-overlay-title="Launcher" { spawn "fuzzel"; }
+    Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "swaylock"; }
+
+    // Keyboard layout (us <-> th)
+    Mod+Space { switch-layout "next"; }
+
+    // ── Media / hardware keys ──
+    // allow-when-locked: these still work on the lock screen.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+
+    // ── Windows ──
+    // repeat=false: holding the key doesn't fire the action again and again.
+    Mod+Q repeat=false { close-window; }
+    Mod+O repeat=false { toggle-overview; }
+
+    // Focus (vim keys + arrows)
+    Mod+H     { focus-column-left; }
+    Mod+L     { focus-column-right; }
+    Mod+J     { focus-window-or-workspace-down; }   // inside column first, then next workspace
+    Mod+K     { focus-window-or-workspace-up; }
+    Mod+Left  { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down  { focus-window-or-workspace-down; }
+    Mod+Up    { focus-window-or-workspace-up; }
+    Mod+Home  { focus-column-first; }
+    Mod+End   { focus-column-last; }
+
+    // Move
+    Mod+Ctrl+H { move-column-left; }
+    Mod+Ctrl+L { move-column-right; }
+    Mod+Ctrl+J { move-window-down-or-to-workspace-down; }
+    Mod+Ctrl+K { move-window-up-or-to-workspace-up; }
+    Mod+Ctrl+Home { move-column-to-first; }
+    Mod+Ctrl+End  { move-column-to-last; }
+
+    // Stacking windows into / out of columns
+    Mod+BracketLeft  { consume-or-expel-window-left; }
+    Mod+BracketRight { consume-or-expel-window-right; }
+    Mod+Comma  { consume-window-into-column; }
+    Mod+Period { expel-window-from-column; }
+    Mod+W      { toggle-column-tabbed-display; }
+
+    // Sizing
+    Mod+R       { switch-preset-column-width; }
+    Mod+Shift+R { switch-preset-window-height; }
+    Mod+Ctrl+R  { reset-window-height; }
+    Mod+F       { maximize-column; }
+    Mod+Shift+F { fullscreen-window; }
+    Mod+Ctrl+F  { expand-column-to-available-width; }
+    Mod+C       { center-column; }
+    Mod+Minus       { set-column-width "-10%"; }
+    Mod+Equal       { set-column-width "+10%"; }
+    Mod+Shift+Minus { set-window-height "-10%"; }
+    Mod+Shift+Equal { set-window-height "+10%"; }
+
+    // Floating
+    Mod+V       { toggle-window-floating; }
+    Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+
+    // ── Workspaces ──
+    Mod+U      { focus-workspace-down; }
+    Mod+I      { focus-workspace-up; }
+    Mod+Ctrl+U { move-column-to-workspace-down; }
+    Mod+Ctrl+I { move-column-to-workspace-up; }
+
+    // cooldown-ms stops one wheel flick from flying through several workspaces.
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    Mod+1 { focus-workspace 1; }
+    Mod+2 { focus-workspace 2; }
+    Mod+3 { focus-workspace 3; }
+    Mod+4 { focus-workspace 4; }
+    Mod+5 { focus-workspace 5; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+
+    // ── Screenshots ──
+    Print      { screenshot; }          // interactive: select region, Enter to save
+    Ctrl+Print { screenshot-screen; }
+    Alt+Print  { screenshot-window; }
+
+    // ── Session ──
+    // Escape hatch when a fullscreen app (VM viewer, game) grabs all keys.
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+    Mod+Shift+P { power-off-monitors; }
+    Mod+Shift+E { quit; }
+    Ctrl+Alt+Delete { quit; }
+}

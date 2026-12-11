@@ -13,20 +13,35 @@
       # yinputs.nixpkgs.follows = "nixpkgs";
     };
 
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs = {
+	# IMPORTANT: To ensure compatibility with the latest Firefox version, use nixpkgs-unstable.
+	nixpkgs.follows = "nixpkgs";
+	home-manager.follows = "home-manager";
+      };
+    };
+
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
 
-  outputs = { self, nixpkgs, home-manager , ... }@inputs: {
+  outputs = { self, nixpkgs, home-manager, ... }@inputs: {
     nixosConfigurations.alephnull = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
+
         ./hosts/alephnull
 
         home-manager.nixosModules.home-manager
         {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "bak";
-          home-manager.users.gene = import ./home;
+	  home-manager.useGlobalPkgs = true;
+	  home-manager.useUserPackages = true;
+	  home-manager.backupFileExtension = "bak";
+	  home-manager.users.gene = import ./home;
 	  home-manager.extraSpecialArgs = { inherit inputs; };
         }
  
