@@ -166,6 +166,13 @@ layer-rule {
 
 // Blur behind the semi-transparent shell surfaces. The corner radius matches
 // palette.nix `radius` so the blur doesn't poke out past the rounded corners.
+blur {
+    passes 2      // default 3
+    offset 2.0    // default 3.0
+    noise 0.02
+    saturation 1.5
+}
+
 layer-rule {
     match namespace="^waybar$"
     match namespace="^notifications$"
