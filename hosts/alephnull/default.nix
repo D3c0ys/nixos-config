@@ -21,6 +21,34 @@
   networking.networkmanager.enable = true;
   time.timeZone = "Asia/Bangkok";
 
+  # Needed by the Quickshell bar: battery level/charging/time left (UPower)
+  # and bluetooth state/toggle (BlueZ).
+  services.upower.enable = true;
+  hardware.bluetooth.enable = true;
+
+  # Power profiles (performance / balanced / power-saver) for the battery
+  # panel's Performance / Power saving / Adaptive modes.
+  services.power-profiles-daemon.enable = true;
+
+  # Tap Super on its own → the Quickshell dashboard. niri can't bind a lone
+  # modifier, so keyd turns a Super *tap* into F13 (niri sees it as XF86Tools,
+  # bound in config.kdl). Held with another key, Super is a normal Super.
+  # overload_tap_timeout: a Super held longer than 300 ms is never a tap, so
+  # e.g. Super + mouse-drag (which keyd can't see) doesn't open the panel.
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings = {
+        global.overload_tap_timeout = 300;
+        main = {
+          leftmeta = "overload(meta, f13)";
+          rightmeta = "overload(meta, f13)";
+        };
+      };
+    };
+  };
+
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";

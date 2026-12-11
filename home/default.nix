@@ -12,11 +12,9 @@
     ./nixvim.nix
     ./git.nix
     ./display/foot.nix
-    ./display/fuzzel.nix
     ./display/theme.nix
-    ./display/waybar.nix
-    ./display/mako.nix
-    ./display/swayosd.nix
+    ./display/quickshell.nix
+    ./display/wallpaper.nix
     inputs.zen-browser.homeModules.beta
   ];
 
@@ -27,12 +25,11 @@
   
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono # neovim requires this font
-    fuzzel swaylock brightnessctl
-    awww waypaper
     discord obsidian tree
     emacs
     claude-code
     gimp
+    obs-studio
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of

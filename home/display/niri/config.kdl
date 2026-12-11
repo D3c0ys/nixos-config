@@ -25,7 +25,7 @@ input {
     touchpad {
         tap               // tap-to-click
         natural-scroll    // content follows fingers, like a phone
-        dwt               // "disable while typing": ignore palm touches while you type
+        // dwt               // "disable while typing": ignore palm touches while you type
         accel-speed 0.2   // -1.0 .. 1.0
     }
 
@@ -103,7 +103,7 @@ cursor {
     // Must match an installed cursor theme (e.g. home.pointerCursor in Home Manager).
     xcursor-theme "Bibata-Modern-Classic"
     xcursor-size 24
-    hide-when-typing
+    // hide-when-typing
 }
 
 // Animations: cheap with defaults. For maximum battery, replace the block with:  animations { off; }
@@ -121,16 +121,15 @@ animations {
 
 // ─── Autostart ──────────────────────────────────────────────────────────────────
 // Runs once when niri starts. Each argument is a separate string (no shell).
-// Nothing to spawn for the shell: waybar and swayosd run as systemd user
-// services (Home Manager), and mako starts over D-Bus on the first notification.
+// The Quickshell bar starts as a systemd user service (home/display/quickshell.nix).
 
 // X11 apps: niri starts xwayland-satellite on demand if it's installed
 // (add pkgs.xwayland-satellite to your packages). Nothing to configure here.
 
+// Wallpaper daemon. On start it restores the last wallpaper of each screen
+// from its cache, so nothing else is needed after login.
 spawn-at-startup "awww-daemon"
 
-// Bring back the last wallpaper you picked after login
-spawn-at-startup "waypaper" "--restore"
 
 
 
@@ -158,14 +157,7 @@ window-rule {
     block-out-from "screencast"
 }
 
-// Layer rules are the same idea for shell surfaces (bars, notifications, launchers).
-layer-rule {
-    match namespace="^notifications$"
-    block-out-from "screencast"
-}
-
-// Blur behind the semi-transparent shell surfaces. The corner radius matches
-// palette.nix `radius` so the blur doesn't poke out past the rounded corners.
+// Blur look, used by every `background-effect { blur true }` rule.
 blur {
     passes 2      // default 3
     offset 2.0    // default 3.0
@@ -173,36 +165,8 @@ blur {
     saturation 1.5
 }
 
-layer-rule {
-    match namespace="^waybar$"
-    match namespace="^notifications$"
-    geometry-corner-radius 12
-
-    background-effect {
-        blur true
-    }
-}
-
-layer-rule {
-    match namespace="^swayosd$"
-    geometry-corner-radius 999
-
-    background-effect {
-        blur true
-    }
-}
-
 window-rule {
     match app-id="^footclient$"
-
-    background-effect {
-        blur true
-    }
-}
-
-layer-rule {
-    match namespace="^launcher$"
-    geometry-corner-radius 12
 
     background-effect {
         blur true
@@ -214,12 +178,15 @@ layer-rule {
 // Setting this block replaces niri's defaults entirely, so every bind you want lives here.
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
-    Mod+Shift+W hotkey-overlay-title="Wallpaper picker" { spawn "waypaper"; }
+    Mod+Shift+W hotkey-overlay-title="Wallpaper picker" { spawn "qs" "ipc" "call" "panel" "toggle" "wallpaper"; }
 
     // ── Apps ──
     // hotkey-overlay-title sets the label shown in the Mod+Shift+/ overlay.
     Mod+T hotkey-overlay-title="Terminal" { spawn "footclient"; }
-    Mod+D hotkey-overlay-title="Launcher" { spawn "fuzzel"; }
+    Mod+D hotkey-overlay-title="App launcher" { spawn "qs" "ipc" "call" "panel" "toggle" "launcher"; }
+    // Tap Super on its own: keyd (host config) turns the tap into F13, which
+    // xkb calls XF86Tools. Opens/closes the dashboard like the NixOS bar icon.
+    XF86Tools hotkey-overlay-title="Dashboard (tap Super)" { spawn "qs" "ipc" "call" "panel" "toggle" "dashboard"; }
     Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "swaylock"; }
 
     // Keyboard layout (us <-> th)
@@ -227,13 +194,14 @@ binds {
 
     // ── Media / hardware keys ──
     // allow-when-locked: these still work on the lock screen.
-    // swayosd-client changes the value AND shows the pop-up.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise" "--max-volume" "100"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
-    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    // Brightness has no change events, so after changing it, tell the shell to show the OSD.
+    // brightnessctl runs first, so if the shell isn't running only the OSD is missing.
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "sh" "-c" "brightnessctl --class=backlight set +10%; qs ipc call osd brightness"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "sh" "-c" "brightnessctl --class=backlight set 10%-; qs ipc call osd brightness"; }
 
     // ── Windows ──
     // repeat=false: holding the key doesn't fire the action again and again.
@@ -253,12 +221,12 @@ binds {
     Mod+End   { focus-column-last; }
 
     // Move
-    Mod+Ctrl+H { move-column-left; }
-    Mod+Ctrl+L { move-column-right; }
-    Mod+Ctrl+J { move-window-down-or-to-workspace-down; }
-    Mod+Ctrl+K { move-window-up-or-to-workspace-up; }
-    Mod+Ctrl+Home { move-column-to-first; }
-    Mod+Ctrl+End  { move-column-to-last; }
+    Mod+Shift+H { move-column-left; }
+    Mod+Shift+L { move-column-right; }
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
+    Mod+Shift+Home { move-column-to-first; }
+    Mod+Shift+End  { move-column-to-last; }
 
     // Stacking windows into / out of columns
     Mod+BracketLeft  { consume-or-expel-window-left; }
@@ -287,8 +255,8 @@ binds {
     // ── Workspaces ──
     Mod+U      { focus-workspace-down; }
     Mod+I      { focus-workspace-up; }
-    Mod+Ctrl+U { move-column-to-workspace-down; }
-    Mod+Ctrl+I { move-column-to-workspace-up; }
+    Mod+Shift+U { move-column-to-workspace-down; }
+    Mod+Shift+I { move-column-to-workspace-up; }
 
     // cooldown-ms stops one wheel flick from flying through several workspaces.
     Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
