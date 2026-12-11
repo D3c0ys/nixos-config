@@ -6,12 +6,14 @@
 
   home.stateVersion = "26.11"; # Please read the comment before changing.
 
-  xdg.configFile."niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/gene/.nix_config/home/niri/config.kdl";
+  xdg.configFile."niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/gene/.nix_config/home/display/niri/config.kdl";
 
   imports = [ 
     ./nixvim.nix
     ./git.nix
-    ./niri.nix
+    ./display/foot.nix
+    ./display/fuzzel.nix
+    ./display/theme.nix
     inputs.zen-browser.homeModules.beta
   ];
 
