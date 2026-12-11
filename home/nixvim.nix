@@ -14,7 +14,10 @@
       shiftwidth = 2;
     };
 
-    colorschemes.catppuccin.enable = true;
+    colorschemes.catppuccin = {
+      enable = true;
+      settings.transparent_background = true;
+    };
     plugins.neo-tree.enable = true;
 
     keymaps = [

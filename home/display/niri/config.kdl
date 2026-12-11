@@ -121,11 +121,17 @@ animations {
 
 // ─── Autostart ──────────────────────────────────────────────────────────────────
 // Runs once when niri starts. Each argument is a separate string (no shell).
-// Replace with your shell's real launch command (check its docs).
-spawn-at-startup "noctalia"
+// Nothing to spawn for the shell: waybar and swayosd run as systemd user
+// services (Home Manager), and mako starts over D-Bus on the first notification.
 
 // X11 apps: niri starts xwayland-satellite on demand if it's installed
 // (add pkgs.xwayland-satellite to your packages). Nothing to configure here.
+
+spawn-at-startup "awww-daemon"
+
+// Bring back the last wallpaper you picked after login
+spawn-at-startup "waypaper" "--restore"
+
 
 
 // ─── Window rules ───────────────────────────────────────────────────────────────
@@ -158,15 +164,38 @@ layer-rule {
     block-out-from "screencast"
 }
 
-window-rule {
-    match app-id="^foot$"
+// Blur behind the semi-transparent shell surfaces. The corner radius matches
+// palette.nix `radius` so the blur doesn't poke out past the rounded corners.
+layer-rule {
+    match namespace="^waybar$"
+    match namespace="^notifications$"
+    geometry-corner-radius 12
 
     background-effect {
         blur true
     }
 }
+
+layer-rule {
+    match namespace="^swayosd$"
+    geometry-corner-radius 999
+
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match app-id="^footclient$"
+
+    background-effect {
+        blur true
+    }
+}
+
 layer-rule {
     match namespace="^launcher$"
+    geometry-corner-radius 12
 
     background-effect {
         blur true
@@ -178,6 +207,7 @@ layer-rule {
 // Setting this block replaces niri's defaults entirely, so every bind you want lives here.
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Shift+W hotkey-overlay-title="Wallpaper picker" { spawn "waypaper"; }
 
     // ── Apps ──
     // hotkey-overlay-title sets the label shown in the Mod+Shift+/ overlay.
@@ -190,12 +220,13 @@ binds {
 
     // ── Media / hardware keys ──
     // allow-when-locked: these still work on the lock screen.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05+" "-l" "1.0"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.05-"; }
-    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
-    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "+10%"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "--class=backlight" "set" "10%-"; }
+    // swayosd-client changes the value AND shows the pop-up.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "raise" "--max-volume" "100"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "swayosd-client" "--output-volume" "lower"; }
+    XF86AudioMute        allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "swayosd-client" "--brightness" "raise"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "swayosd-client" "--brightness" "lower"; }
 
     // ── Windows ──
     // repeat=false: holding the key doesn't fire the action again and again.

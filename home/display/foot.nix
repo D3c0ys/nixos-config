@@ -11,7 +11,7 @@
       };
       scrollback.lines = 10000;
       mouse.hide-when-typing = "yes";
-      colors-dark.alpha = 0.95;           # background opacity (1.0 = opaque)
+      colors-dark.alpha = 0.85;           # background opacity (1.0 = opaque)
     };
   };
 }

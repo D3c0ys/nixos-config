@@ -14,6 +14,9 @@
     ./display/foot.nix
     ./display/fuzzel.nix
     ./display/theme.nix
+    ./display/waybar.nix
+    ./display/mako.nix
+    ./display/swayosd.nix
     inputs.zen-browser.homeModules.beta
   ];
 
@@ -25,6 +28,7 @@
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono # neovim requires this font
     fuzzel swaylock brightnessctl
+    awww waypaper
     discord obsidian tree
     emacs
     claude-code
