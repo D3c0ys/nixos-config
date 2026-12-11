@@ -6,11 +6,10 @@
 
   home.stateVersion = "26.11"; # Please read the comment before changing.
 
-  xdg.configFile."niri/config.kdl".source = config.lib.file.mkOutOfStoreSymlink "/home/gene/.nix_config/home/display/niri/config.kdl";
-
   imports = [ 
     ./nixvim.nix
     ./git.nix
+    ./display/niri.nix
     ./display/foot.nix
     ./display/theme.nix
     ./display/quickshell.nix
@@ -29,11 +28,9 @@
     tree
     emacs
     claude-code
-    gimp
-    obs-studio
-    vlc imv
-    yazi
-    zathura
+    gimp obs-studio
+    vlc imv yazi zathura thunar
+    xwayland-satellite # Niri requires this
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
