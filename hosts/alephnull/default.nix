@@ -49,6 +49,20 @@
     };
   };
 
+  fonts = {
+    packages = with pkgs; [
+      inter                 # Latin UI font
+      jetbrains-mono
+      noto-fonts            # includes Noto Sans Thai / Noto Serif Thai
+    ];
+
+    fontconfig.defaultFonts = {
+      sansSerif = [ "Inter" "Noto Sans Thai" ];
+      serif     = [ "Noto Serif" "Noto Serif Thai" ];
+      monospace = [ "JetBrains Mono" "Noto Sans Thai" ];
+    };
+  };
+
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";

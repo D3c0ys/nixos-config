@@ -25,11 +25,15 @@
   
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono # neovim requires this font
-    discord obsidian tree
+    discord obsidian
+    tree
     emacs
     claude-code
     gimp
     obs-studio
+    vlc imv
+    yazi
+    zathura
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
