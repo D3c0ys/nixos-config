@@ -1,4 +1,4 @@
-// shell.qml — entry point. Quickshell loads this and hot-reloads on every save.
+// shell.qml — entry point. Quickshell loads this (from the Nix store copy; see ../quickshell.nix).
 // Depends on: modules/Exclusion.qml, modules/Drawers.qml, modules/lock/LockScreen.qml,
 //             services/[Notifs, Apps, Wallpaper, PowerMode].qml.
 // Used by:    quickshell itself (`qs` / the systemd service).

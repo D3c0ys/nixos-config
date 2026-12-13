@@ -4,8 +4,11 @@ A black, monochrome frame around the desktop for niri: a bar on the right, thin
 edges elsewhere, and drawers that slide out of the frame with concave corners.
 
 Installed and started by `home/display/quickshell.nix` (systemd user service
-`quickshell`). This folder is linked live to `~/.config/quickshell`, so saving
-a `.qml` file reloads the shell immediately; no rebuild needed.
+`quickshell`). Nix copies this folder into the store and links
+`~/.config/quickshell` to that copy, so changes apply on the next rebuild
+(which restarts the shell). To iterate without rebuilding: `systemctl --user
+stop quickshell; qs -p ~/.nix_config/home/display/quickshell` (hot-reloads
+on save), then rebuild.
 
 ## Everyday commands
 

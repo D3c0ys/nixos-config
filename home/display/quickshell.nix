@@ -1,10 +1,13 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 # The Quickshell desktop shell (bar, panels, notifications, OSD, launcher,
 # wallpaper picker). The QML lives in ./quickshell/; see its README.md.
 #
 # System-level pieces it relies on are in hosts/alephnull/default.nix:
 #   services.upower (battery), hardware.bluetooth (BlueZ),
 #   networking.networkmanager (Wi-Fi), services.keyd (tap Super → dashboard).
+let
+  quickshellConfig = ./quickshell;
+in
 {
   programs.quickshell = {
     enable = true; # installs pkgs.quickshell (`qs`)
@@ -12,14 +15,21 @@
     # Started as a systemd user service with the graphical session, instead of
     # niri's `spawn-at-startup "qs"` (the spec's suggestion): systemd restarts
     # it if it ever crashes, and `systemctl --user restart quickshell` /
-    # `journalctl --user -u quickshell` work. Live reload on save is unaffected.
+    # `journalctl --user -u quickshell` work.
     systemd.enable = true;
   };
 
-  # Live link to the QML in this repo (like niri's config.kdl): edit a .qml
-  # file and the shell reloads instantly, no rebuild needed.
-  xdg.configFile."quickshell".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.nix_config/home/display/quickshell";
+  # The QML, declaratively: ./quickshell is copied into the Nix store and
+  # ~/.config/quickshell points at that copy (like niri's config.kdl), so the
+  # running shell is always exactly the repo's version as of the last rebuild.
+  # Edits take effect on the next rebuild: the restart trigger below makes
+  # Home Manager restart the shell whenever the QML changed.
+  #
+  # To iterate on the QML without rebuilding each time, run a scratch copy
+  # straight from the repo (it hot-reloads on save), then rebuild when done:
+  #   systemctl --user stop quickshell; qs -p ~/.nix_config/home/display/quickshell
+  xdg.configFile."quickshell".source = quickshellConfig;
+  systemd.user.services.quickshell.Unit.X-Restart-Triggers = [ "${quickshellConfig}" ];
 
   # Programs the shell calls or draws with.
   home.packages = with pkgs; [
