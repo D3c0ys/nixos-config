@@ -1,5 +1,5 @@
 // Power — lock, suspend, log out, reboot, power off.
-// Depends on: swaylock, systemctl, niri; services/PanelState.qml.
+// Depends on: systemctl, niri; services/[Lock, PanelState].qml.
 // Used by:    modules/panel/PowerMenu.qml.
 //
 // The only place these commands live; widgets call these functions instead of
@@ -12,8 +12,7 @@ import qs.services
 
 Singleton {
     function lock(): void {
-        PanelState.close();   // don't leave the panel open behind the lock screen
-        Quickshell.execDetached(["swaylock"]);
+        Lock.lock();   // closes the panel itself, so it isn't in the decoy screenshot
     }
     function suspend(): void {
         PanelState.close();

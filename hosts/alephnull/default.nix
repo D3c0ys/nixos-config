@@ -4,6 +4,7 @@
   imports =
     [
       ./hardware-configuration.nix
+      ./greeter.nix   # login screen: greetd + Quickshell greeter
     ];
 
   boot.initrd.luks.devices."cryptroot" = {
@@ -76,10 +77,14 @@
   # };
 
   services.xserver.enable = true;
-  services.displayManager.gdm.enable = true;
+  # Login screen: greetd + Quickshell greeter, in ./greeter.nix (was GDM).
   # services.desktopManager.gnome.enable = true;
   programs.niri.enable = true;
-  services.displayManager.defaultSession = "niri";
+
+  # PAM service for the Quickshell lock screen (services/Lock.qml checks your
+  # password through it). Same rules as swaylock's: your user password.
+  security.pam.services.qs-lock = { };
+  services.displayManager.defaultSession = "niri"; # (GDM-era setting; greetd starts niri-session itself)
 
   # Configure keymap in X11
   # services.xserver.xkb.layout = "us";

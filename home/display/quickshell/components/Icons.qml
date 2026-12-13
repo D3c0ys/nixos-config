@@ -31,6 +31,7 @@ Singleton {
     readonly property string brightness: g(0xf00df)       // md-brightness_6
     readonly property string power: g(0xf0425)             // md-power
     readonly property string lock: g(0xf033e)              // md-lock
+    readonly property string account: g(0xf0004)           // md-account
     readonly property string suspend: g(0xf0904)           // md-power_sleep
     readonly property string logout: g(0xf0343)            // md-logout
     readonly property string reboot: g(0xf0709)            // md-restart

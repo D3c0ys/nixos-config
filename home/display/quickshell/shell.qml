@@ -1,5 +1,6 @@
 // shell.qml — entry point. Quickshell loads this and hot-reloads on every save.
-// Depends on: modules/Exclusion.qml, modules/Drawers.qml, services/[Notifs, Apps, Wallpaper, PowerMode].qml.
+// Depends on: modules/Exclusion.qml, modules/Drawers.qml, modules/lock/LockScreen.qml,
+//             services/[Notifs, Apps, Wallpaper, PowerMode].qml.
 // Used by:    quickshell itself (`qs` / the systemd service).
 //
 // GOTCHA for every file: Quickshell finds `import qs.xxx` lines with a simple
@@ -19,6 +20,7 @@
 import QtQuick
 import Quickshell
 import qs.modules
+import qs.modules.lock
 import qs.services
 
 ShellRoot {
@@ -36,6 +38,10 @@ ShellRoot {
         Wallpaper.list;
         PowerMode.mode;
     }
+
+    // The session lock (services/Lock.qml decides when). Creating it also
+    // starts Lock, which re-locks at once if the shell restarted while locked.
+    LockScreen {}
 
     Variants {
         model: Quickshell.screens

@@ -159,7 +159,7 @@ window-rule {
 
 // Blur look, used by every `background-effect { blur true }` rule.
 blur {
-    passes 2      // default 3
+    passes 3      // default 3
     offset 2.0    // default 3.0
     noise 0.02
     saturation 1.5
@@ -187,7 +187,7 @@ binds {
     // Tap Super on its own: keyd (host config) turns the tap into F13, which
     // xkb calls XF86Tools. Opens/closes the dashboard like the NixOS bar icon.
     XF86Tools hotkey-overlay-title="Dashboard (tap Super)" { spawn "qs" "ipc" "call" "panel" "toggle" "dashboard"; }
-    Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "swaylock"; }
+    Super+Alt+L hotkey-overlay-title="Lock screen" { spawn "qs" "ipc" "call" "lock" "lock"; }
 
     // Keyboard layout (us <-> th)
     Mod+Space { switch-layout "next"; }

@@ -26,7 +26,12 @@
     nerd-fonts.jetbrains-mono # Theme.font / Theme.iconFont (text and every icon)
     brightnessctl # services/Brightness.qml, niri brightness keys
     wireplumber # `wpctl`: niri volume / mic keys
-    swaylock # services/Power.qml (Lock)
+    grim # services/Lock.qml: the decoy screenshot the lock screen shows
+    # Not used by the shell any more; kept as an emergency unlocker. If the
+    # Quickshell lock screen ever breaks while locked, switch to a TTY
+    # (Ctrl+Alt+F3), log in, and run: WAYLAND_DISPLAY=wayland-1 swaylock
+    # niri hands the lock to it; type your password there to unlock.
+    swaylock
     awww # wallpaper daemon driven by services/Wallpaper.qml
   ];
 }

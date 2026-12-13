@@ -16,6 +16,8 @@ a `.qml` file reloads the shell immediately; no rebuild needed.
 | Open/close a panel | `qs ipc call panel toggle <page>` (`dashboard`, `network`, `audio`, `calendar`, `power`, `launcher`, `wallpaper`) |
 | What's open | `qs ipc call panel state` |
 | Show the OSD | `qs ipc call osd brightness`, `qs ipc call osd trigger volume` |
+| Lock the screen | `qs ipc call lock lock` (also **Super+Alt+L**, power menu) |
+| Lock state | `qs ipc call lock state` |
 
 Keys (in `../niri/config.kdl`): tap **Super** = dashboard (via keyd, see
 `hosts/alephnull/default.nix`), **Mod+D** = app launcher, **Mod+Shift+W** =
@@ -37,6 +39,7 @@ modules/             what's on screen
   panel/               the drawers you open: right panel + its pages, power
                        (left), launcher and wallpaper picker (bottom)
   popups/              things that appear by themselves: notifications (top), OSD (bottom)
+  lock/                the lock screen: session lock, decoy + password box, glass shatter
 components/          small reusable pieces: Drawer, buttons, slider, toggle, …
 ```
 
@@ -133,6 +136,19 @@ the `mask`.
   (hence `popups/OsdPopup.qml`, not `Osd.qml`, next to `services/Osd.qml`).
 - **Hot reload can miss changes** after files are added, moved or removed:
   restart the service.
+
+## Lock screen
+
+`services/Lock.qml` (logic) and `modules/lock/` (looks). Locking takes a
+screenshot of each monitor first, so the locked screen looks like the
+desktop; nothing reacts to the mouse. A key press blurs it and shows the
+password box. A wrong password shakes it red; the third breaks it like glass
+and starts a lockout (30 s, doubling each time). Attempts, lockout and the
+screenshots live in `$XDG_RUNTIME_DIR/qs-lock/` (RAM, yours only), so a
+shell restart while locked re-locks with the lockout still running.
+
+If it's ever broken while locked: Ctrl+Alt+F3, log in, then
+`WAYLAND_DISPLAY=wayland-1 swaylock`, and unlock with your password there.
 
 ## Wallpapers
 

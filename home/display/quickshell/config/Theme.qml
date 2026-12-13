@@ -88,6 +88,34 @@ Singleton {
     readonly property int osdWidth: 320
     readonly property int osdTimeout: 1500       // ms before it hides itself
 
+    // ── Lock screen ──
+    // The one colour in the shell: a wrong password has to read as "wrong"
+    // at a glance, and white-on-black can't say that.
+    readonly property color lockError: "#e5484d"
+    readonly property color lockBox: "#a6000000"       // password box fill (65% black over the blur)
+    readonly property int lockBoxWidth: 340
+    readonly property int lockBoxHeight: 60
+    readonly property int lockBoxRadius: lockBoxHeight / 2   // fully round ends (a pill)
+    readonly property int lockDotSize: 10              // one typed character
+    readonly property int lockMaxDots: 20              // dots shown at most (longer passwords stop growing)
+    readonly property int lockBlur: 64                 // blur strength once a key is pressed (MultiEffect blurMax)
+    readonly property int lockMaxAttempts: 3           // wrong passwords before a lockout
+    readonly property int lockoutSeconds: 30           // first lockout; each further lockout doubles it
+    readonly property int lockIdleTimeout: 15000       // ms without typing before the box hides again
+    readonly property int lockRevealDuration: 450      // ms: blur in / box appears / back to the desktop look
+    readonly property int lockShakeDuration: 420       // ms: wrong-password shake
+    readonly property int lockCrackDuration: 380       // ms: cracks visible before the box breaks
+    readonly property int lockShatterDuration: 1300    // ms: shards flying and falling
+    readonly property int lockCountdownSize: 56        // the lockout timer digits
+
+    // ── Login screen (the greetd greeter, ../greeter/) ──
+    // Uses the lock screen's box, colours and timings above, plus:
+    readonly property int greeterClockSize: 96
+    readonly property int greeterDateSize: 16
+    readonly property int greeterClockLift: 70         // px the clock moves up when the box appears
+    readonly property real greeterDim: -0.25           // wallpaper brightness under the blur (-1 … 0)
+    readonly property color greeterBox: "#26ffffff"    // frosted pill: shows on dark and light parts of the wallpaper
+
     // ── Fonts ──
     readonly property string font: "JetBrainsMono Nerd Font"
     readonly property string iconFont: "JetBrainsMono Nerd Font"   // Nerd Font glyphs
