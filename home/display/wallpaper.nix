@@ -24,4 +24,12 @@ let
 in
 {
   xdg.dataFile."wallpapers.json".text = builtins.toJSON wallpapers;
+
+  # Restart the shell when the list changes, so the picker shows new images.
+  # (Home Manager doesn't edit wallpapers.json; it points the link at a new
+  # store file. The shell's file watcher stays on the old file and would
+  # never see the change.)
+  systemd.user.services.quickshell.Unit.X-Restart-Triggers = [
+    (builtins.hashString "sha256" (builtins.toJSON wallpapers))
+  ];
 }
