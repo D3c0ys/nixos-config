@@ -24,7 +24,7 @@
   
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono # neovim requires this font
-    discord obsidian
+    discord vesktop obsidian # vesktop: screen share works on niri (Discord's capturer cannot use DMA-BUF)
     tree
     emacs
     tmux

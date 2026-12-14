@@ -9,6 +9,9 @@
     hardware.hackrf.enable = true;
     users.users.gene.extraGroups = [ "plugdev" ];
 
+    # Quickshell palette: dark purple frame, purple accent.
+    modes.theme = { bg = "#12061f"; surface = "#221135"; accent = "#b57bff"; };
+
     home-manager.users.gene.home.packages = with pkgs; [
       hackrf
       gqrx

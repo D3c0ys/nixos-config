@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, osConfig, ... }:
 # The Quickshell desktop shell (bar, panels, notifications, OSD, launcher,
 # wallpaper picker). The QML lives in ./quickshell/; see its README.md.
 #
@@ -6,7 +6,19 @@
 #   services.upower (battery), hardware.bluetooth (BlueZ),
 #   networking.networkmanager (Wi-Fi), services.keyd (tap Super → dashboard).
 let
-  quickshellConfig = ./quickshell;
+  # ./quickshell with the active mode's palette (modes/default.nix,
+  # `modes.theme`) written into Theme.qml. The repo's Theme.qml keeps the
+  # base black look; each mode gives a different store path, so switching
+  # mode restarts the shell (trigger below) in the new colours.
+  theme = osConfig.modes.theme;
+  quickshellConfig = pkgs.runCommand "quickshell-config" { } ''
+    cp -r ${./quickshell} $out
+    chmod -R u+w $out
+    substituteInPlace $out/config/Theme.qml \
+      --replace-fail 'bg: "#000000"'      'bg: "${theme.bg}"' \
+      --replace-fail 'surface: "#161616"' 'surface: "${theme.surface}"' \
+      --replace-fail 'accent: "#ffffff"'  'accent: "${theme.accent}"'
+  '';
 in
 {
   programs.quickshell = {
