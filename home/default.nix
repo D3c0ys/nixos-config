@@ -27,6 +27,7 @@
     discord obsidian
     tree
     emacs
+    tmux
     claude-code
     gimp obs-studio
     vlc imv yazi zathura thunar
