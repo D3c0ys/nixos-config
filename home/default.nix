@@ -30,8 +30,10 @@
     claude-code
     gimp obs-studio
     vlc imv yazi zathura thunar
+    p7zip
     xwayland-satellite # Niri requires this
     inputs.ytm-player.packages.${pkgs.stdenv.hostPlatform.system}.default
+
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
     # # parentheses. Maybe you want to install Nerd Fonts with a limited number of

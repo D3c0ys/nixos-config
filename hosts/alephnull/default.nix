@@ -5,7 +5,18 @@
     [
       ./hardware-configuration.nix
       ./greeter.nix   # login screen: greetd + Quickshell greeter
+      ../../modes     # switchable feature sets (SDR / pentest / dev)
     ];
+
+  # Each specialisation is the base system plus one or more modes. They show
+  # up as extra boot entries and can be switched to at runtime:
+  #   sudo nixos-rebuild switch --flake .#alephnull --specialisation sdr
+  #   sudo nixos-rebuild switch --flake .#alephnull     # back to base
+  specialisation = {
+    sdr.configuration     = { modes.sdr.enable = true; };
+    pentest.configuration = { modes.pentest.enable = true; };
+    dev.configuration     = { modes.dev.enable = true; };
+  };
 
   boot.initrd.luks.devices."cryptroot" = {
     device = "/dev/disk/by-uuid/494a6636-e49f-410e-80d4-6276913b8780";
