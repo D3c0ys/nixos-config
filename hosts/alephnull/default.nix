@@ -5,6 +5,7 @@
     [
       ./hardware-configuration.nix
       ./greeter.nix   # login screen: greetd + Quickshell greeter
+      ./virtualisation.nix   # VMs: QEMU/KVM + libvirt (GUI in home/virtualisation.nix)
       ../../modes     # switchable feature sets (SDR / pentest / dev)
     ];
 
@@ -108,7 +109,7 @@
 
   users.users.gene = {
     isNormalUser = true;
-    extraGroups = [ "wheel" ]; # Enable ‘sudo’ for the user.
+    extraGroups = [ "wheel" "networkmanager" ]; # Enable ‘sudo’ for the user.
   };
 
   programs.firefox.enable = true;

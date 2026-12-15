@@ -14,6 +14,7 @@
     ./display/theme.nix
     ./display/quickshell.nix
     ./display/wallpaper.nix
+    ./virtualisation.nix # VMs: virt-manager (system side in hosts/alephnull/virtualisation.nix)
     inputs.zen-browser.homeModules.beta
   ];
 
