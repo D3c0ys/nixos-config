@@ -116,6 +116,13 @@
 
   # environment.systemPackages = with pkgs; [ wget git ];
 
+  documentation = {
+    man.enable = true;            # the man command + pages from installed packages
+    dev.enable = true;            # Linux/POSIX man pages (sections 2, 3)
+    man.generateCaches = true;    # search index for man -k / apropos
+    nixos.enable = true;          # man configuration.nix
+  };
+
   # services.openssh.enable = true;
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];

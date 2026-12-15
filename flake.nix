@@ -27,11 +27,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Not following our nixpkgs: pwndbg pins its own toolchain/Python deps.
+    pwndbg.url = "github:pwndbg/pwndbg";
+
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs: {
     nixosConfigurations.alephnull = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
+      specialArgs = { inherit inputs; };
       modules = [
 
         ./hosts/alephnull
