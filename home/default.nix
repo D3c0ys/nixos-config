@@ -35,6 +35,8 @@
     p7zip
     xwayland-satellite # Niri requires this
     inputs.ytm-player.packages.${pkgs.stdenv.hostPlatform.system}.default
+    man-pages
+    man-pages-posix
 
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
