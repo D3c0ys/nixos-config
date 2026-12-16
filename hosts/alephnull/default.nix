@@ -107,10 +107,13 @@
 
   nixpkgs.config.allowUnfree = true;
 
+  programs.zsh.enable = true;
   users.users.gene = {
     isNormalUser = true;
     extraGroups = [ "wheel" "networkmanager" ]; # Enable ‘sudo’ for the user.
+    shell = pkgs.zsh;
   };
+  environment.pathsToLink = [ "/share/zsh" ];
 
   programs.firefox.enable = true;
 

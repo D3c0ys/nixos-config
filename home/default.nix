@@ -22,6 +22,20 @@
     enable = true;
     setAsDefaultBrowser = true;
   };
+
+  programs.zsh = {
+    enable = true;
+    enableCompletion = true;
+    oh-my-zsh.enable = true;
+    oh-my-zsh.theme = "bureau";
+    shellAliases = {
+      ll = "ls -l";
+      nixconf = "vim $HOME/.nix_config/";
+      update = "sudo nixos-rebuild switch --flake $HOME/.nix_config/";
+      pentestmode = "sudo nixos-rebuild switch --flake $HOME/.nix_config/ --specialisation pentest";
+      devmode = "sudo nixos-rebuild switch --flake $HOME/.nix_config/ --specialisation dev";
+    };
+  };
   
   home.packages = with pkgs; [
     nerd-fonts.jetbrains-mono # neovim requires this font
@@ -37,6 +51,7 @@
     inputs.ytm-player.packages.${pkgs.stdenv.hostPlatform.system}.default
     man-pages
     man-pages-posix
+    rnote
 
     # # It is sometimes useful to fine-tune packages, for example, by applying
     # # overrides. You can do that directly here, just don't forget the
