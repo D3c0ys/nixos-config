@@ -33,10 +33,16 @@ in
 
   # Manage VMs without sudo: the `libvirtd` group may talk to the system
   # libvirt (qemu:///system), the connection virt-manager uses.
-  users.users.gene.extraGroups = [ "libvirtd" ];
+  users.users.gene.extraGroups = [ "libvirtd" "vboxusers" ];
 
   # virt-manager keeps its settings in dconf (see home/virtualisation.nix).
   programs.dconf.enable = true;
+
+  # ------------------I enabled this for 42 proj---------------
+  virtualisation.virtualbox.host.enable = true;
+  # counted the vboxusers group above
+  boot.kernelParams = [ "kvm.enable_virt_at_load=0" ];
+  # -----------------------------------------------------------
 
   # The "default" NAT network (bridge virbr0, 192.168.122.0/24) that new VMs
   # get internet through. libvirt doesn't start it by itself on NixOS, and the
