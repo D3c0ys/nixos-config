@@ -119,7 +119,7 @@
   documentation = {
     man.enable = true;            # the man command + pages from installed packages
     dev.enable = true;            # Linux/POSIX man pages (sections 2, 3)
-    man.generateCaches = true;    # search index for man -k / apropos
+    man.cache.enable = true;    # search index for man -k / apropos
     nixos.enable = true;          # man configuration.nix
   };
 
